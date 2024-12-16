@@ -347,10 +347,7 @@ void sys_allocate_user_mem(uint32 virtual_address, uint32 size)
 	allocate_user_mem(cur_env, virtual_address, size);
 	return;
 }
-void sys_env_set_priority(int32 envId , int priority){
-	env_set_priority( envId,  priority);
-	return;
-}
+
 int sys_get_user_perms(uint32* page_directory,uint32 virtual_address){
 	int ret = pt_get_page_permissions((uint32*)page_directory,virtual_address);
 	return ret;
@@ -387,43 +384,34 @@ void sys_set_uheap_strategy(uint32 heapStrategy)
 //[PROJECT'24.MS3] ADD SUITABLE CODE HERE
 
 void sys_init_queue(struct Env_Queue* queue){
-    init_queue(queue);
+	init_queue(queue);
 }
 void sys_wait_semaphore(struct semaphore* sema){
-    cprintf("a822\n");
-    struct semaphore sem = *sema;
-    struct Env* p = cur_env;
+	struct semaphore sem = *sema;
+	struct Env* p = cur_env;
     sem.semdata->count--;
     if(sem.semdata->count < 0){
-        acquire_spinlock(&(ProcessQueues.qlock));
+    	acquire_spinlock(&(ProcessQueues.qlock));
         sem.semdata->lock = 0;
         p->env_status = ENV_BLOCKED;
         enqueue(&(sem.semdata->queue), p);
         sched();
-        cprintf("23\n");
         release_spinlock(&(ProcessQueues.qlock));
-        cprintf("25\n");
         sem.semdata->lock = 1;
     }
     sem.semdata->lock = 0;
 }
 void sys_signal_semaphore(struct semaphore* sema){
-    cprintf("a722\n");
-
-    struct semaphore sem = *sema;
+	struct semaphore sem = *sema;
     sem.semdata->count++;
     if(sem.semdata->count <= 0){
-        acquire_spinlock(&(ProcessQueues.qlock));
+    	acquire_spinlock(&(ProcessQueues.qlock));
         struct Env* p = dequeue(&(sem.semdata->queue));
         sched_insert_ready(p);
-        cprintf("24\n");
-
         release_spinlock(&(ProcessQueues.qlock));
-        cprintf("22\n");
     }
     sem.semdata->lock = 0;
 }
-
 
 /*******************************/
 /* SHARED MEMORY SYSTEM CALLS */
@@ -595,6 +583,18 @@ uint32 syscall(uint32 syscallno, uint32 a1, uint32 a2, uint32 a3, uint32 a4, uin
 	case SYS_get_page_perms:
 		return sys_get_user_perms((uint32*)a1,a2);
 		break;
+	case SYS_init_queue:
+		sys_init_queue((struct Env_Queue*)a1);
+		return 0;
+		break;
+	case SYS_wait_semaphore:
+		sys_wait_semaphore((struct semaphore*)a1);
+		return 0;
+		break;
+	case SYS_signal_semaphore:
+		sys_signal_semaphore((struct semaphore*)a1);
+		return 0;
+		break;
 	//======================================================================
 	case SYS_cputs:
 		sys_cputs((const char*)a1,a2,(uint8)a3);
@@ -758,21 +758,7 @@ uint32 syscall(uint32 syscallno, uint32 a1, uint32 a2, uint32 a3, uint32 a4, uin
 	case SYS_utilities:
 		sys_utilities((char*)a1, (int)a2);
 		return 0;
-	case SYS_PRIORITY:
-		sys_env_set_priority((int32)a1,(int)a2);
-		return 0 ;
-	case SYS_init_queue:
-	        sys_init_queue((struct Env_Queue*)a1);
-	        return 0;
-	        break;
-	case SYS_wait_semaphore:
-	        sys_wait_semaphore((struct semaphore*)a1);
-	        return 0;
-	        break;
-	case SYS_signal_semaphore:
-	        sys_signal_semaphore((struct semaphore*)a1);
-	        return 0;
-	        break;
+
 	case NSYSCALLS:
 		return 	-E_INVAL;
 		break;

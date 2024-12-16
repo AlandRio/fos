@@ -54,10 +54,9 @@ enum
 	SYS_free_user_mem,
 	SYS_get_page_perms,
 	//semaphores
-	 SYS_init_queue,
+	SYS_init_queue,
 	SYS_wait_semaphore,
 	SYS_signal_semaphore,
-	SYS_PRIORITY,
 	//=====================================================================
 	NSYSCALLS
 };

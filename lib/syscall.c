@@ -319,24 +319,23 @@ void sys_allocate_user_mem(uint32 virtual_address, uint32 size)
 	syscall(SYS_allocate_user_mem, virtual_address, size, 0, 0, 0);
 	return;
 }
+
 int sys_get_page_perms(uint32* page_directory,uint32 virtual_address)
 {
 	return syscall(SYS_get_page_perms,(uint32)page_directory,(uint32)virtual_address,0,0,0);
 }
-void sys_env_set_priority(int32 envId , int priority){
-	syscall(SYS_PRIORITY,(uint32)envId,(uint32)priority,0,0,0);
+
+//semaphores
+
+void sys_init_queue(struct Env_Queue* queue){
+	syscall(SYS_init_queue,(uint32) queue, 0, 0, 0, 0);
 	return;
 }
-//semaphores
-void sys_init_queue(struct Env_Queue* queue){
-    syscall(SYS_init_queue,(uint32) queue, 0, 0, 0, 0);
-    return;
-}
 void sys_wait_semaphore(struct semaphore* sem){
-    syscall(SYS_wait_semaphore,(uint32) sem, 0, 0, 0, 0);
-        return;
+	syscall(SYS_wait_semaphore,(uint32) sem, 0, 0, 0, 0);
+		return;
 }
 void sys_signal_semaphore(struct semaphore* sem){
-    syscall(SYS_signal_semaphore,(uint32) sem, 0, 0, 0, 0);
-        return;
+	syscall(SYS_signal_semaphore,(uint32) sem, 0, 0, 0, 0);
+		return;
 }
