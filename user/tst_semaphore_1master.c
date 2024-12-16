@@ -20,8 +20,11 @@ _main(void)
 	sys_run_env(id3);
 
 	wait_semaphore(depend1);
+	cprintf("nigga2 \n");
 	wait_semaphore(depend1);
+	cprintf("nigga3 \n");
 	wait_semaphore(depend1);
+	cprintf("nigga4 \n");
 
 	int sem1val = semaphore_count(cs1);
 	int sem2val = semaphore_count(depend1);
