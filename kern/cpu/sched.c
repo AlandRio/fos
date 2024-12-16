@@ -249,16 +249,19 @@ void sched_init_PRIRR(uint8 numOfPriorities, uint8 quantum, uint32 starvThresh)
 	//TODO: [PROJECT'24.MS3 - #07] [3] PRIORITY RR Scheduler - sched_init_PRIRR
 	//Your code is here
 	//Comment the following line
-	panic("Not implemented yet");
-
-
-
-
-
-
-
-
-
+	//panic("Not implemented yet");
+	threshold= starvThresh;
+	num_of_ready_queues = numOfPriorities;
+	sched_delete_ready_queues();
+	ProcessQueues.env_ready_queues = kmalloc(numOfPriorities*sizeof(struct Env_Queue));
+	quantums = kmalloc(1*sizeof(uint8)) ;
+	quantums[0] = quantum;
+	kclock_set_quantum(quantums[0]);
+	for(int i = 0 ; i < num_of_ready_queues ; i++){
+		acquire_spinlock(&ProcessQueues.qlock);
+		init_queue(&(ProcessQueues.env_ready_queues[i]));
+		release_spinlock(&ProcessQueues.qlock);
+	}
 	//=========================================
 	//DON'T CHANGE THESE LINES=================
 	uint16 cnt0 = kclock_read_cnt0_latch() ; //read after write to ensure it's set to the desired value
@@ -268,6 +271,7 @@ void sched_init_PRIRR(uint8 numOfPriorities, uint8 quantum, uint32 starvThresh)
 	//=========================================
 	//=========================================
 }
+
 
 //=========================
 // [7] RR Scheduler:
@@ -343,14 +347,26 @@ struct Env* fos_scheduler_BSD()
 //=============================
 struct Env* fos_scheduler_PRIRR()
 {
+
 	/*To protect process Qs (or info of current process) in multi-CPU************************/
 	if(!holding_spinlock(&ProcessQueues.qlock))
 		panic("fos_scheduler_PRIRR: q.lock is not held by this CPU while it's expected to be.");
 	/****************************************************************************************/
 	//TODO: [PROJECT'24.MS3 - #08] [3] PRIORITY RR Scheduler - fos_scheduler_PRIRR
 	//Your code is here
-	//Comment the following line
-	panic("Not implemented yet");
+	;
+	struct Env*env = get_cpu_proc() ;
+	if(env !=NULL){
+		sched_insert_ready(env);
+	}
+	for(int i =0 ; i < num_of_ready_queues ; i++){
+				if(!LIST_EMPTY(&ProcessQueues.env_ready_queues[i])){
+					env =  dequeue(&ProcessQueues.env_ready_queues[i]);
+					kclock_set_quantum(quantums[0]);
+					break;
+				}
+	}
+	return env;
 }
 
 //========================================
@@ -361,11 +377,34 @@ void clock_interrupt_handler(struct Trapframe* tf)
 {
 	if (isSchedMethodPRIRR())
 	{
+
 		//TODO: [PROJECT'24.MS3 - #09] [3] PRIORITY RR Scheduler - clock_interrupt_handler
 		//Your code is here
-		//Comment the following line
-		panic("Not implemented yet");
-	}
+		 	//CS on Qs
+			for (int i = 1; i < num_of_ready_queues ; i++)
+			{
+				acquire_spinlock(&(ProcessQueues.qlock));
+				int size = queue_size(&ProcessQueues.env_ready_queues[i]);
+				release_spinlock(&(ProcessQueues.qlock));
+				if (size!=0)
+				{
+					acquire_spinlock(&(ProcessQueues.qlock));
+					struct Env_Queue* e_q = &ProcessQueues.env_ready_queues[i];
+					release_spinlock(&(ProcessQueues.qlock));
+					struct Env* ptr_env=NULL;
+						LIST_FOREACH(ptr_env , e_q){
+							if((ticks-ptr_env->proc_ticks)>threshold){
+										acquire_spinlock(&(ProcessQueues.qlock));
+										remove_from_queue(&(ProcessQueues.env_ready_queues[i]),ptr_env);
+										ptr_env->priority--;
+										enqueue(&(ProcessQueues.env_ready_queues[ptr_env->priority]),ptr_env);
+										release_spinlock(&(ProcessQueues.qlock));
+									}
+						}
+						}
+
+				}
+			}
 
 
 
@@ -387,7 +426,7 @@ void clock_interrupt_handler(struct Trapframe* tf)
 		yield();
 	}
 	/*****************************************/
-}
+	}
 
 //===================================================================
 // [9] Update LRU Timestamp of WS Elements

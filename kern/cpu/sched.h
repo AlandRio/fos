@@ -61,6 +61,7 @@ struct
 #define PRI_MAX 63
 int64 ticks;
 int64 timer_ticks() ;
+uint32 threshold;
 /********* for BSD Priority Scheduler *************/
 
 void sched_init_RR(uint8 quantum);

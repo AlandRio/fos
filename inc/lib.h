@@ -89,7 +89,7 @@ int 	sys_pf_calculate_allocated_pages(void);
 void    sys_init_queue(struct Env_Queue* queue);
 void sys_wait_semaphore(struct semaphore*);
 void sys_signal_semaphore(struct semaphore*);
-void 	sys_env_set_priority(int32 envId , int priority);
+void sys_env_set_priority(int32 envID ,int priority);
 //Sharing
 //2017
 int 	sys_createSharedObject(char* shareName, uint32 size, uint8 isWritable, void* virtual_address);

@@ -5,13 +5,12 @@
 
 extern void _main(int argc, char **argv);
 
-volatile bool printStats;
 volatile struct Env *myEnv = NULL;
 volatile char *binaryname = "(PROGRAM NAME UNKNOWN)";
 void
 libmain(int argc, char **argv)
 {
-	printStats = 1;
+	bool printStats = 1;
 	int envIndex = sys_getenvindex();
 
 	myEnv = &(envs[envIndex]);

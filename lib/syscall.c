@@ -337,5 +337,10 @@ void sys_wait_semaphore(struct semaphore* sem){
 }
 void sys_signal_semaphore(struct semaphore* sem){
 	syscall(SYS_signal_semaphore,(uint32) sem, 0, 0, 0, 0);
-		return;
+	return;
+}
+
+void sys_env_set_priority(int32 envID ,int priority){
+	syscall(SYS_PRIORITY,(uint32) envID, (uint32)priority, 0, 0, 0);
+	return;
 }

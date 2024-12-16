@@ -412,7 +412,9 @@ void sys_signal_semaphore(struct semaphore* sema){
     }
     sem.semdata->lock = 0;
 }
-
+void sys_env_set_priority(int32 envID ,int priority){
+	env_set_priority( envID, priority);
+}
 /*******************************/
 /* SHARED MEMORY SYSTEM CALLS */
 /*******************************/
@@ -571,7 +573,10 @@ uint32 syscall(uint32 syscallno, uint32 a1, uint32 a2, uint32 a3, uint32 a4, uin
 	case SYS_sbrk:
 		return (uint32) sys_sbrk((uint32) a1);
 		break;
-
+	case SYS_PRIORITY:
+		sys_env_set_priority((int32) a1 ,(int) a2);
+		return 0;
+		break;
 	case SYS_allocate_user_mem:
 		sys_allocate_user_mem((uint32) a1, (uint32) a2);
 		return 0;

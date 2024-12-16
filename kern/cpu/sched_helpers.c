@@ -110,6 +110,7 @@ struct Env* find_env_in_queue(struct Env_Queue* queue, uint32 envID)
 //========================================
 void sched_delete_ready_queues()
 {
+
 #if USE_KHEAP
 	acquire_spinlock(&ProcessQueues.qlock);
 	{
@@ -128,6 +129,7 @@ void sched_delete_ready_queues()
 //=================================================
 void sched_insert_ready0(struct Env* env)
 {
+
 	/*To protect process Qs (or info of current process) in multi-CPU*/
 	if(!holding_spinlock(&ProcessQueues.qlock))
 		panic("sched: q.lock is not held by this CPU while it's expected to be.");
@@ -146,6 +148,7 @@ void sched_insert_ready0(struct Env* env)
 //============================================================
 void sched_insert_ready(struct Env* env)
 {
+
 	/*To protect process Qs (or info of current process) in multi-CPU*/
 	if(!holding_spinlock(&ProcessQueues.qlock))
 		panic("sched: q.lock is not held by this CPU while it's expected to be.");
@@ -153,7 +156,7 @@ void sched_insert_ready(struct Env* env)
 
 	assert(env != NULL);
 	{
-		//cprintf("\nInserting %d into ready queue %d \n", env->env_id , env->priority);
+		//cprintf("\nInserting %d into ready queue 0\n", env->env_id);
 		env->proc_ticks = timer_ticks();
 		env->env_status = ENV_READY ;
 		enqueue(&(ProcessQueues.env_ready_queues[env->priority]), env);
@@ -190,6 +193,7 @@ void sched_remove_ready(struct Env* env)
 //=================================================
 void sched_insert_new(struct Env* env)
 {
+
 	/*To protect process Qs (or info of current process) in multi-CPU*/
 	if(!holding_spinlock(&ProcessQueues.qlock))
 		panic("sched: q.lock is not held by this CPU while it's expected to be.");
@@ -207,6 +211,7 @@ void sched_insert_new(struct Env* env)
 //=================================================
 void sched_remove_new(struct Env* env)
 {
+
 	/*To protect process Qs (or info of current process) in multi-CPU*/
 	if(!holding_spinlock(&ProcessQueues.qlock))
 		panic("sched: q.lock is not held by this CPU while it's expected to be.");
@@ -258,6 +263,7 @@ void sched_remove_exit(struct Env* env)
 //=================================================
 void sched_new_env(struct Env* e)
 {
+
 	  //cprintf("\n[SCHED_NEW_ENV] acquire: lock status before acquire = %d\n", qlock.locked);
 	acquire_spinlock(&(ProcessQueues.qlock)); 	//CS on Qs
 
@@ -276,6 +282,7 @@ void sched_new_env(struct Env* e)
 //=================================================
 void sched_run_env(uint32 envId)
 {
+
 	  //cprintf("\n[SCHED_RUN_ENV] acquire: lock status before acquire = %d\n", qlock.locked);
 	acquire_spinlock(&(ProcessQueues.qlock)); 	//CS on Qs
 	struct Env* ptr_env=NULL;
@@ -300,7 +307,6 @@ void sched_run_env(uint32 envId)
 			break;
 		}
 	}
-
 	release_spinlock(&(ProcessQueues.qlock)); 	//CS on Qs
 	  //cprintf("\n[SCHED_RUN_ENV] release#2: lock status after = %d\n", qlock.locked);
 }
@@ -532,6 +538,7 @@ void sched_print_all()
 //=================================================
 void sched_run_all()
 {
+
 	acquire_spinlock(&(ProcessQueues.qlock)); 	//CS on Qs
 	struct Env* ptr_env=NULL;
 
@@ -706,7 +713,6 @@ void env_set_priority(int envID, int priority)
 	//TODO: [PROJECT'24.MS3 - #06] [3] PRIORITY RR Scheduler - env_set_priority
 
 	//Get the process of the given ID
-	cprintf("mo\n");
 	struct Env* proc ;
 	envid2env(envID, &proc, 0);
 	if(proc->env_status == ENV_READY){
@@ -734,6 +740,6 @@ void sched_set_starv_thresh(uint32 starvThresh)
 	//TODO: [PROJECT'24.MS3 - #06] [3] PRIORITY RR Scheduler - sched_set_starv_thresh
 	//Your code is here
 	//Comment the following line
-	//threshold =starvThresh;
-	panic("Not implemented yet");
+	threshold =starvThresh;
+	//panic("Not implemented yet");
 }

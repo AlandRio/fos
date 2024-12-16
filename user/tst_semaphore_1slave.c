@@ -25,6 +25,5 @@ _main(void)
 	cprintf("%d: after the critical section\n", id);
 
 	signal_semaphore(depend1);
-	cprintf("nigga1 \n");
 	return;
 }

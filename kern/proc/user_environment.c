@@ -118,6 +118,7 @@ struct Env* env_create(char* user_program_name, unsigned int page_WS_size, unsig
 		return NULL;
 	}
 	ptr_program_start = ptr_user_program_info->ptr_start ;
+
 	//[2] allocate new environment, (from the free environment list)
 	//if there's no one, return NULL
 	// Hint: use "allocate_environment" function
@@ -185,6 +186,7 @@ struct Env* env_create(char* user_program_name, unsigned int page_WS_size, unsig
 	//	3- uint32 size_in_memory: actual size required by this segment in memory
 	// 	usually size_in_file < or = size_in_memory
 	//	4- uint8 *virtual_address: start virtual address that this segment should be copied to it
+
 	//[5] 2024: Disable the interrupt before switching the directories
 	pushcli();
 	{
@@ -288,7 +290,6 @@ struct Env* env_create(char* user_program_name, unsigned int page_WS_size, unsig
 
 		///[8] Clear the modified bit of each page in the pageWorkingSet to indicate it's a clean version
 #if USE_KHEAP
-
 		struct WorkingSetElement* wse ;
 		LIST_FOREACH(wse, &(e->page_WS_list))
 		{
