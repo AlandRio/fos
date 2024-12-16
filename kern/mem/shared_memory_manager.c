@@ -168,7 +168,6 @@ int createSharedObject(int32 ownerID, char* shareName, uint32 size, uint8 isWrit
         get_page_table(ptr_page_directory,(uint32)frame_start,&ptr_page_table);
         struct FrameInfo* fi = get_frame_info(ptr_page_directory,(uint32)frame_start,&ptr_page_table);
         map_frame(myenv->env_page_directory, fi, (uint32)virtual_address,PERM_AVAILABLE|PERM_WRITEABLE|PERM_USER);
-        //unmap_frame(ptr_page_directory, (uint32)frame_start);
         share->framesStorage[i] = fi;
         frame_start += PAGE_SIZE;
         virtual_address += PAGE_SIZE;
@@ -263,6 +262,7 @@ int freeSharedObject(int32 sharedObjectID, void *startVA)
         }
     release_spinlock(&AllShares.shareslock);
     for(int i =0; i < numOfFrames; i++){
+    	cprintf("%d\n",PTX(va));
     	get_page_table(myenv->env_page_directory,(uint32)va,&pt);
     	unmap_frame(myenv->env_page_directory, (uint32)va);
         if((share->references == 2) || (x == 1)){
@@ -272,6 +272,7 @@ int freeSharedObject(int32 sharedObjectID, void *startVA)
 
         va += PAGE_SIZE;
     }
+
     share->references--;
     if(share->references == 0){
     	kfree((void*)share->framesStorage[0]->VA);

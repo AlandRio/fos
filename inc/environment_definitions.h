@@ -117,23 +117,21 @@ struct Env {
 	char* kstack;					//Bottom of kernel stack for this process
 									//(to be dynamically allocated during the process creation)
 									//Its first page is ALWAYS used as a GUARD PAGE (i.e. unmapped)
-
 	//=======================================================================
 	//TODO: [PROJECT'24.MS2 - #10] [3] USER HEAP - add suitable code here
 	uint32* uheap_start;
 	uint32* uheap_limit;
 	uint32* uheap_break;
+	int64 proc_ticks;
 	//=======================================================================
 	//for page file management
 	uint32* disk_env_pgdir;
 	//2016
 	unsigned int disk_env_pgdir_PA;
-
 	//for table file management
 	uint32* disk_env_tabledir;
 	//2016
 	unsigned int disk_env_tabledir_PA;
-
 	//================
 	/*WORKING SET*/
 	//================
@@ -148,11 +146,9 @@ struct Env {
 	struct WS_List PageWorkingSetList ;	//LRU Approx: List of available WS elements
 #endif
 	uint32 page_last_WS_index;
-
 	//table working set management
 	struct WorkingSetElement __ptr_tws[__TWS_MAX_SIZE];
 	uint32 table_last_WS_index;
-
 	//2020: Data structures of LRU Approx replacement policy
 	struct WS_List ActiveList ;		//LRU Approx: ActiveList that should work as FCFS
 	struct WS_List SecondList ;		//LRU Approx: SecondList that should work as LRU

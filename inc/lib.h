@@ -50,6 +50,7 @@ int32	sys_getenvindex(void);
 int32	sys_getenvid(void);
 int32	sys_getparentenvid(void);
 void 	sys_exit_env();
+void 	sys_env_set_priority(int32 envId , int priority);
 //2016. Edited @ 2018 @2020 to add secondlist size for LRU list approximation
 int 	sys_create_env(char* programName, unsigned int page_WS_size,unsigned int LRU_second_list_size,unsigned int percent_WS_pages_to_remove);
 int		sys_destroy_env(int32 envId);
@@ -89,7 +90,6 @@ int 	sys_pf_calculate_allocated_pages(void);
 void    sys_init_queue(struct Env_Queue* queue);
 void sys_wait_semaphore(struct semaphore*);
 void sys_signal_semaphore(struct semaphore*);
-
 //Sharing
 //2017
 int 	sys_createSharedObject(char* shareName, uint32 size, uint8 isWritable, void* virtual_address);

@@ -125,7 +125,6 @@ void* kmalloc(unsigned int size) {
 	acquire_spinlock(&AllAllocation.allocationlock);
     if (size < DYN_ALLOC_MIN_BLOCK_SIZE)
         size = DYN_ALLOC_MIN_BLOCK_SIZE;
-
     uint32 page_start_range = (uint32)((uint32) kheap_limit + PAGE_SIZE);
     uint32 page_end_range = KERNEL_HEAP_MAX;
     uint32 size_page_allocator = page_end_range - page_start_range;
@@ -207,6 +206,7 @@ void* kmalloc(unsigned int size) {
     return NULL;
 }
 void kfree(void* virtual_address) {
+
     if (!virtual_address) return;
     acquire_spinlock(&AllAllocation.allocationlock);
     uint32 address = (uint32)virtual_address;

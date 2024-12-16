@@ -153,7 +153,8 @@ void sched_insert_ready(struct Env* env)
 
 	assert(env != NULL);
 	{
-		//cprintf("\nInserting %d into ready queue 0\n", env->env_id);
+		//cprintf("\nInserting %d into ready queue %d \n", env->env_id , env->priority);
+		env->proc_ticks = timer_ticks();
 		env->env_status = ENV_READY ;
 		enqueue(&(ProcessQueues.env_ready_queues[env->priority]), env);
 	}
@@ -299,6 +300,7 @@ void sched_run_env(uint32 envId)
 			break;
 		}
 	}
+
 	release_spinlock(&(ProcessQueues.qlock)); 	//CS on Qs
 	  //cprintf("\n[SCHED_RUN_ENV] release#2: lock status after = %d\n", qlock.locked);
 }
@@ -704,12 +706,27 @@ void env_set_priority(int envID, int priority)
 	//TODO: [PROJECT'24.MS3 - #06] [3] PRIORITY RR Scheduler - env_set_priority
 
 	//Get the process of the given ID
+	cprintf("mo\n");
 	struct Env* proc ;
 	envid2env(envID, &proc, 0);
+	if(proc->env_status == ENV_READY){
+		if(proc->priority == priority){
 
+		}else{
+			acquire_spinlock(&ProcessQueues.qlock);
+			remove_from_queue(&ProcessQueues.env_ready_queues[proc->priority],proc);
+			release_spinlock(&ProcessQueues.qlock);
+		}
+
+	}
+	proc->priority = priority;
+//	acquire_spinlock(&ProcessQueues.qlock);
+//	//sched_insert_ready(proc);
+//	//enqueue(&ProcessQueues.env_ready_queues[proc->priority],proc);
+//	release_spinlock(&ProcessQueues.qlock);
 	//Your code is here
 	//Comment the following line
-	panic("Not implemented yet");
+	//panic("Not implemented yet");
 }
 
 void sched_set_starv_thresh(uint32 starvThresh)
@@ -717,5 +734,6 @@ void sched_set_starv_thresh(uint32 starvThresh)
 	//TODO: [PROJECT'24.MS3 - #06] [3] PRIORITY RR Scheduler - sched_set_starv_thresh
 	//Your code is here
 	//Comment the following line
-	panic("Not implemented yet");
+	threshold =starvThresh;
+	//panic("Not implemented yet");
 }
